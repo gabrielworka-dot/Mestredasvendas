@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mestre das Vendas</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#050a12; --bg2:#0a1220; --bg3:#0f1a2e; --card:#0d1828;
+  --border:#1a3a5c; --border2:#0f2a45;
+  --accent:#00d4ff; --accent2:#ff6b35; --accent3:#00ff9d; --gold:#ffd700;
+  --text:#e8f4ff; --text2:#7aa5c8; --text3:#4a7a9b;
+  --glow:0 0 20px rgba(0,212,255,0.3);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Exo 2',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+
+/* LOGIN */
+#loginScreen{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#051a35 0%,#050a12 70%);}
+.login-box{width:420px;background:linear-gradient(135deg,#0d1828 0%,#091422 100%);border:1px solid var(--border);border-radius:20px;padding:48px 40px;box-shadow:0 0 60px rgba(0,212,255,0.1),inset 0 1px 0 rgba(255,255,255,0.05);position:relative;overflow:hidden;animation:fadeUp .6s ease;}
+.login-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:scanLine 3s infinite;}
+@keyframes scanLine{0%{opacity:.3}50%{opacity:1}100%{opacity:.3}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.logo-login{text-align:center;margin-bottom:36px;}
+.logo-login .icon{font-size:48px;display:block;margin-bottom:12px;filter:drop-shadow(0 0 15px rgba(0,212,255,0.6));}
+.logo-login h1{font-family:'Orbitron',sans-serif;font-size:22px;font-weight:900;letter-spacing:3px;background:linear-gradient(135deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-transform:uppercase;}
+.logo-login span{display:block;font-size:11px;color:var(--text3);letter-spacing:4px;margin-top:4px;text-transform:uppercase;}
+
+/* FORMS */
+.form-group{margin-bottom:18px;}
+.form-group label{display:block;font-size:11px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin-bottom:8px;}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:rgba(0,212,255,0.04);border:1px solid var(--border2);border-radius:10px;padding:12px 16px;color:var(--text);font-family:'Exo 2',sans-serif;font-size:14px;transition:all .3s;outline:none;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent);box-shadow:0 0 15px rgba(0,212,255,0.15);background:rgba(0,212,255,0.07);}
+.form-group select option{background:var(--bg2);}
+.form-group textarea{resize:vertical;min-height:90px;}
+.form-group input:disabled{opacity:.5;cursor:not-allowed;}
+
+/* BUTTONS */
+.btn-primary{width:100%;background:linear-gradient(135deg,#0077aa,#005580);border:1px solid var(--accent);border-radius:10px;padding:14px;color:var(--accent);font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;cursor:pointer;text-transform:uppercase;transition:all .3s;box-shadow:0 0 20px rgba(0,212,255,0.15);}
+.btn-primary:hover{background:linear-gradient(135deg,#0099cc,#006699);box-shadow:0 0 30px rgba(0,212,255,0.4);transform:translateY(-1px);}
+.btn-add{padding:11px 22px;background:linear-gradient(135deg,rgba(0,212,255,0.15),rgba(0,212,255,0.05));border:1px solid var(--accent);border-radius:10px;color:var(--accent);font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:2px;cursor:pointer;transition:all .3s;}
+.btn-add:hover{box-shadow:0 0 20px rgba(0,212,255,0.3);}
+.btn-sm{padding:6px 14px;border-radius:6px;font-size:11px;font-family:'Exo 2',sans-serif;cursor:pointer;transition:all .2s;border:1px solid;}
+.btn-edit{color:var(--accent);border-color:var(--border);background:rgba(0,212,255,0.05);}
+.btn-edit:hover{background:rgba(0,212,255,0.15);}
+.btn-del{color:#ff6464;border-color:rgba(255,100,100,0.3);background:rgba(255,70,70,0.05);}
+.btn-del:hover{background:rgba(255,70,70,0.15);}
+.btn-cancel{padding:10px 20px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--text3);font-family:'Exo 2',sans-serif;cursor:pointer;transition:all .2s;}
+.btn-cancel:hover{color:var(--text);border-color:var(--text2);}
+.btn-save{padding:10px 24px;background:linear-gradient(135deg,rgba(0,212,255,0.2),rgba(0,212,255,0.05));border:1px solid var(--accent);border-radius:8px;color:var(--accent);font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:2px;cursor:pointer;transition:all .3s;}
+.btn-save:hover{box-shadow:0 0 20px rgba(0,212,255,0.3);}
+.error-msg{color:#ff4444;font-size:12px;text-align:center;margin-top:12px;display:none;}
+
+/* SIDEBAR */
+#app{display:none;min-height:100vh;}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:260px;background:linear-gradient(180deg,#0a1525 0%,#060e1c 100%);border-right:1px solid var(--border2);z-index:50;display:flex;flex-direction:column;padding:0 0 20px;}
+.sidebar-logo{padding:22px 24px 18px;border-bottom:1px solid var(--border2);}
+.sidebar-logo .logo-text{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:900;letter-spacing:2px;background:linear-gradient(135deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.sidebar-logo .logo-sub{font-size:9px;color:var(--text3);letter-spacing:3px;margin-top:2px;text-transform:uppercase;}
+.sidebar-logo .logo-icon{font-size:24px;margin-bottom:6px;display:block;}
+.sidebar-user{padding:14px 18px;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:12px;cursor:pointer;transition:background .2s;}
+.sidebar-user:hover{background:rgba(0,212,255,0.05);}
+.user-avatar{width:40px;height:40px;border-radius:50%;border:2px solid var(--border);background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;overflow:hidden;flex-shrink:0;color:var(--accent);}
+.user-avatar img{width:100%;height:100%;object-fit:cover;}
+.user-meta{flex:1;min-width:0;}
+.user-niche{font-size:9px;color:var(--accent2);letter-spacing:2px;text-transform:uppercase;margin-bottom:2px;}
+.user-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.usage-bar-wrap{margin-top:5px;}
+.usage-label{display:flex;justify-content:space-between;font-size:9px;color:var(--text3);margin-bottom:4px;}
+.usage-bar{height:3px;background:var(--border2);border-radius:2px;overflow:hidden;}
+.usage-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent3));border-radius:2px;transition:width .5s;}
+.nav-section{padding:8px 16px;font-size:9px;letter-spacing:3px;color:var(--text3);text-transform:uppercase;margin-top:8px;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 24px;cursor:pointer;transition:all .2s;border-left:3px solid transparent;font-size:13px;color:var(--text2);}
+.nav-item:hover{background:rgba(0,212,255,0.05);color:var(--text);}
+.nav-item.active{background:rgba(0,212,255,0.08);border-left-color:var(--accent);color:var(--accent);}
+.nav-item .icon{font-size:16px;width:20px;text-align:center;}
+.sidebar-bottom{margin-top:auto;padding:12px 24px 0;border-top:1px solid var(--border2);}
+.logout-btn{display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--text3);font-size:13px;transition:color .2s;padding:8px 0;}
+.logout-btn:hover{color:#ff4444;}
+
+/* MAIN */
+.main{margin-left:260px;min-height:100vh;padding:32px;position:relative;z-index:1;}
+.page{display:none;animation:fadeIn .4s ease;}
+.page.active{display:block;}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:12px;}
+.page-title{font-family:'Orbitron',sans-serif;font-size:20px;font-weight:700;letter-spacing:2px;color:var(--text);}
+.page-title span{color:var(--accent);}
+.page-sub{font-size:13px;color:var(--text3);margin-top:4px;letter-spacing:1px;}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+.stat-card{background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:20px;position:relative;overflow:hidden;transition:border-color .3s,box-shadow .3s;}
+.stat-card:hover{border-color:var(--accent);box-shadow:var(--glow);}
+.stat-card::after{content:'';position:absolute;top:0;right:0;width:60px;height:60px;border-radius:50%;opacity:.06;transform:translate(20px,-20px);}
+.stat-card:nth-child(1)::after{background:var(--accent);}
+.stat-card:nth-child(2)::after{background:var(--accent2);}
+.stat-card:nth-child(3)::after{background:var(--accent3);}
+.stat-card:nth-child(4)::after{background:var(--gold);}
+.stat-label{font-size:10px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin-bottom:10px;}
+.stat-val{font-family:'Orbitron',sans-serif;font-size:28px;font-weight:700;}
+.stat-val.blue{color:var(--accent);}.stat-val.orange{color:var(--accent2);}.stat-val.green{color:var(--accent3);}.stat-val.gold{color:var(--gold);}
+.stat-delta{font-size:11px;margin-top:6px;color:var(--accent3);}
+
+/* CARDS */
+.analysis-card{background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:28px;margin-bottom:20px;position:relative;overflow:hidden;}
+.analysis-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:linear-gradient(180deg,var(--accent),var(--accent3));border-radius:4px 0 0 4px;}
+.card-title{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+.card-title .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:blink 2s infinite;}
+
+/* ANALYZE */
+.input-types{display:flex;gap:10px;margin-bottom:20px;}
+.type-btn{flex:1;padding:12px 8px;background:rgba(255,255,255,0.03);border:1px solid var(--border2);border-radius:10px;color:var(--text3);font-family:'Exo 2',sans-serif;font-size:12px;cursor:pointer;text-align:center;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.type-btn .icon{font-size:20px;}
+.type-btn:hover{border-color:var(--accent);color:var(--text);}
+.type-btn.active{background:rgba(0,212,255,0.1);border-color:var(--accent);color:var(--accent);}
+.result-box{background:rgba(0,212,255,0.03);border:1px solid rgba(0,212,255,0.15);border-radius:12px;padding:24px;margin-top:20px;display:none;animation:fadeIn .5s ease;}
+.result-box.show{display:block;}
+.result-section{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border2);}
+.result-section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.result-section h3{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--accent2);margin-bottom:12px;font-family:'Orbitron',sans-serif;}
+.result-section div.res-content{font-size:14px;line-height:1.7;color:var(--text2);white-space:pre-wrap;}
+.loading{display:none;align-items:center;gap:12px;padding:16px;color:var(--accent);font-size:13px;}
+.loading.show{display:flex;}
+.spinner{width:20px;height:20px;border:2px solid rgba(0,212,255,0.2);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;}
+.limit-warning{background:rgba(255,107,53,0.1);border:1px solid rgba(255,107,53,0.4);border-radius:10px;padding:14px 18px;color:var(--accent2);font-size:13px;display:none;align-items:center;gap:10px;margin-bottom:16px;}
+.limit-warning.show{display:flex;}
+
+/* HISTORY */
+.history-item{background:rgba(255,255,255,0.02);border:1px solid var(--border2);border-radius:12px;padding:14px 20px;margin-bottom:10px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:14px;}
+.history-item:hover{border-color:var(--accent);background:rgba(0,212,255,0.04);}
+.history-icon{font-size:20px;}
+.history-info{flex:1;}
+.history-title{font-size:14px;font-weight:500;color:var(--text);}
+.history-time{font-size:11px;color:var(--text3);margin-top:2px;}
+.history-badge{font-size:10px;padding:3px 10px;border-radius:20px;font-weight:600;letter-spacing:1px;background:rgba(0,255,157,0.1);color:var(--accent3);border:1px solid rgba(0,255,157,0.3);}
+
+/* NOTES */
+.notes-toolbar{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+.filter-btn{padding:7px 16px;border-radius:20px;font-size:11px;font-family:'Exo 2',sans-serif;cursor:pointer;transition:all .2s;border:1px solid var(--border2);background:transparent;color:var(--text3);letter-spacing:1px;}
+.filter-btn:hover{color:var(--text);}
+.filter-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,0.08);}
+.note-card{background:rgba(255,255,255,0.02);border:1px solid var(--border2);border-radius:12px;padding:18px 20px;margin-bottom:12px;transition:all .2s;}
+.note-card:hover{border-color:var(--accent);background:rgba(0,212,255,0.03);}
+.note-card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px;}
+.note-card-title{font-size:15px;font-weight:600;color:var(--text);}
+.note-card-date{font-size:10px;color:var(--text3);flex-shrink:0;margin-top:3px;}
+.note-card-body{font-size:13px;color:var(--text2);line-height:1.7;white-space:pre-wrap;}
+.note-card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:12px;}
+.note-tag{display:inline-block;font-size:10px;padding:2px 10px;border-radius:10px;font-weight:600;letter-spacing:1px;}
+.tag-script{background:rgba(0,212,255,0.08);color:var(--accent);border:1px solid rgba(0,212,255,0.25);}
+.tag-objecao{background:rgba(255,107,53,0.08);color:var(--accent2);border:1px solid rgba(255,107,53,0.25);}
+.tag-venda{background:rgba(0,255,157,0.08);color:var(--accent3);border:1px solid rgba(0,255,157,0.25);}
+.tag-geral{background:rgba(255,215,0,0.08);color:var(--gold);border:1px solid rgba(255,215,0,0.25);}
+.note-actions{display:flex;gap:6px;}
+.note-empty{text-align:center;padding:48px 20px;color:var(--text3);}
+.note-empty .big-icon{font-size:42px;display:block;margin-bottom:12px;opacity:.3;}
+
+/* PROFILE */
+.profile-photo-row{display:flex;align-items:center;gap:24px;margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--border2);}
+.profile-avatar-big{width:88px;height:88px;border-radius:50%;border:3px solid var(--border);background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;overflow:hidden;cursor:pointer;transition:border-color .3s;flex-shrink:0;position:relative;color:var(--accent);}
+.profile-avatar-big:hover{border-color:var(--accent);}
+.profile-avatar-big img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+.avatar-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.55);border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;font-size:22px;}
+.profile-avatar-big:hover .avatar-overlay{opacity:1;}
+.profile-info-preview h3{font-size:18px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.profile-info-preview p{font-size:12px;color:var(--text3);}
+.section-divider{border-top:1px solid var(--border2);padding-top:20px;margin-top:4px;margin-bottom:18px;}
+.section-label{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:2px;color:var(--accent);margin-bottom:16px;}
+.info-msg{font-size:13px;padding:10px 14px;border-radius:8px;margin-bottom:14px;}
+.info-ok{background:rgba(0,255,157,0.08);border:1px solid rgba(0,255,157,0.3);color:var(--accent3);}
+.info-err{background:rgba(255,70,70,0.08);border:1px solid rgba(255,70,70,0.3);color:#ff6464;}
+
+/* ADMIN */
+.user-table{width:100%;border-collapse:collapse;}
+.user-table th{text-align:left;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding:10px 14px;border-bottom:1px solid var(--border2);}
+.user-table td{padding:12px 14px;font-size:13px;color:var(--text2);border-bottom:1px solid rgba(255,255,255,0.03);vertical-align:middle;}
+.user-table tr:hover td{background:rgba(0,212,255,0.03);}
+.table-avatar{width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;overflow:hidden;color:var(--accent);}
+.table-avatar img{width:100%;height:100%;object-fit:cover;}
+.niche-tag{display:inline-block;background:rgba(255,107,53,0.12);border:1px solid rgba(255,107,53,0.4);color:var(--accent2);font-size:9px;letter-spacing:2px;text-transform:uppercase;padding:2px 9px;border-radius:20px;font-family:'Orbitron',sans-serif;}
+.limit-badge{display:inline-block;background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.3);color:var(--accent);font-size:10px;padding:2px 8px;border-radius:8px;}
+.status-active{color:var(--accent3);}
+.status-inactive{color:var(--text3);}
+.slots-config{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:4px 0;}
+.slots-config label{font-size:12px;color:var(--text3);letter-spacing:1px;}
+.slots-input{width:80px;background:rgba(0,212,255,0.04);border:1px solid var(--border2);border-radius:8px;padding:8px 12px;color:var(--text);font-family:'Exo 2',sans-serif;font-size:15px;outline:none;text-align:center;}
+.slots-input:focus{border-color:var(--accent);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(5,10,18,0.85);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:36px;width:500px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 0 50px rgba(0,212,255,0.15);animation:fadeUp .3s ease;}
+.modal h2{font-family:'Orbitron',sans-serif;font-size:15px;letter-spacing:2px;color:var(--accent);margin-bottom:24px;}
+.modal-actions{display:flex;gap:12px;margin-top:24px;justify-content:flex-end;}
+
+/* IMAGE UPLOAD INPUT */
+.img-upload-zone{border:2px dashed var(--border2);border-radius:12px;padding:28px 20px;text-align:center;cursor:pointer;transition:all .3s;background:rgba(0,212,255,0.02);margin-bottom:14px;}
+.img-upload-zone:hover{border-color:var(--accent);background:rgba(0,212,255,0.05);}
+.img-upload-zone.has-img{border-color:var(--accent3);background:rgba(0,255,157,0.04);}
+.img-upload-icon{font-size:36px;display:block;margin-bottom:10px;opacity:.7;}
+.img-upload-label{font-size:13px;color:var(--text3);display:block;margin-bottom:6px;}
+.img-upload-sub{font-size:11px;color:var(--text3);opacity:.6;}
+.img-preview-wrap{position:relative;display:inline-block;margin-top:12px;}
+.img-preview{max-width:100%;max-height:220px;border-radius:10px;border:1px solid var(--border);display:block;margin:0 auto;}
+.img-remove-btn{position:absolute;top:-8px;right:-8px;background:#ff4444;border:none;border-radius:50%;width:24px;height:24px;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;}
+.img-note{font-size:11px;color:var(--accent3);margin-top:8px;text-align:center;}
+
+/* MOBILE */
+.mobile-topbar{display:none;position:fixed;top:0;left:0;right:0;height:56px;background:linear-gradient(90deg,#0a1525,#060e1c);border-bottom:1px solid var(--border2);z-index:60;align-items:center;justify-content:space-between;padding:0 16px;}
+.mobile-topbar .mob-logo{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:900;letter-spacing:2px;background:linear-gradient(135deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hamburger{background:none;border:1px solid var(--border2);border-radius:8px;padding:7px 9px;cursor:pointer;color:var(--accent);font-size:18px;line-height:1;transition:all .2s;}
+.hamburger:hover{background:rgba(0,212,255,0.1);}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:55;backdrop-filter:blur(2px);}
+.sidebar-overlay.show{display:block;}
+
+/* BOTTOM NAV (mobile) */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:linear-gradient(180deg,#0a1525,#060e1c);border-top:1px solid var(--border2);z-index:60;padding:8px 0 env(safe-area-inset-bottom,8px);}
+.bottom-nav-items{display:flex;justify-content:space-around;}
+.bnav-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 10px;cursor:pointer;color:var(--text3);font-size:10px;font-family:'Exo 2',sans-serif;border-radius:8px;transition:color .2s;min-width:52px;border:none;background:none;}
+.bnav-item .bni{font-size:20px;}
+.bnav-item.active{color:var(--accent);}
+.bnav-item:hover{color:var(--text);}
+
+@media(max-width:768px){
+  .sidebar{transform:translateX(-260px);transition:transform .3s ease;z-index:56;}
+  .sidebar.open{transform:translateX(0);}
+  .mobile-topbar{display:flex;}
+  .bottom-nav{display:block;}
+  .main{margin-left:0;padding:16px;padding-top:72px;padding-bottom:80px;}
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:12px;}
+  .input-types{flex-wrap:wrap;}
+  .type-btn{min-width:calc(50% - 5px);flex:unset;}
+  .page-header{margin-bottom:20px;}
+  .page-title{font-size:17px;}
+  .analysis-card{padding:18px 16px;}
+  .user-table{font-size:12px;}
+  .user-table th,.user-table td{padding:8px 10px;}
+  .stats-grid{margin-bottom:16px;}
+  .login-box{width:95vw;padding:36px 24px;}
+}
+
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--accent);}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="logo-login">
+      <span class="icon">⚡</span>
+      <h1>Mestre das Vendas</h1>
+      <span>Sistema de Inteligência Comercial</span>
+    </div>
+    <div class="form-group">
+      <label>Usuário / E-mail</label>
+      <input type="text" id="loginUser" placeholder="seu@email.com" onkeydown="if(event.key==='Enter')doLogin()" />
+    </div>
+    <div class="form-group">
+      <label>Senha de Acesso</label>
+      <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()" />
+    </div>
+    <button class="btn-primary" onclick="doLogin()">ACESSAR SISTEMA</button>
+    <div class="error-msg" id="loginError">Credenciais inválidas. Tente novamente.</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- MOBILE TOP BAR -->
+  <div class="mobile-topbar">
+    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+    <span class="mob-logo">⚡ MESTRE DAS VENDAS</span>
+    <div class="user-avatar" id="mobAvatar" style="width:34px;height:34px;font-size:13px;cursor:pointer" onclick="navTo('profile')">?</div>
+  </div>
+
+  <!-- SIDEBAR OVERLAY -->
+  <div class="sidebar-overlay" id="sideOverlay" onclick="closeSidebar()"></div>
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">⚡</span>
+      <div class="logo-text">MESTRE DAS VENDAS</div>
+      <div class="logo-sub">Sales Intelligence</div>
+    </div>
+    <div class="sidebar-user" onclick="navTo('profile')">
+      <div class="user-avatar" id="sideAvatar">?</div>
+      <div class="user-meta">
+        <div class="user-niche" id="sideNiche">Nicho: —</div>
+        <div class="user-name" id="sideUser">Usuário</div>
+        <div class="usage-bar-wrap">
+          <div class="usage-label"><span>Análises</span><span id="usageCount">0/10</span></div>
+          <div class="usage-bar"><div class="usage-fill" id="usageFill" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-section">Menu Principal</div>
+    <div class="nav-item active" id="nav-dashboard" onclick="navTo('dashboard',this)"><span class="icon">📊</span> Dashboard</div>
+    <div class="nav-item" id="nav-analyze" onclick="navTo('analyze',this)"><span class="icon">🔍</span> Nova Análise</div>
+    <div class="nav-item" id="nav-history" onclick="navTo('history',this)"><span class="icon">📋</span> Histórico</div>
+    <div class="nav-item" id="nav-notes" onclick="navTo('notes',this)"><span class="icon">📓</span> Bloco de Notas</div>
+    <div class="nav-section">Configurações</div>
+    <div class="nav-item" id="nav-profile" onclick="navTo('profile',this)"><span class="icon">👤</span> Meu Perfil</div>
+    <div class="nav-item" id="adminNav" onclick="navTo('admin',this)" style="display:none"><span class="icon">⚙️</span> Gerenciar Usuários</div>
+    <div class="sidebar-bottom">
+      <div class="logout-btn" onclick="doLogout()"><span>🚪</span> Sair do Sistema</div>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard <span id="dashNiche"></span></div>
+          <div class="page-sub">Visão geral do seu desempenho comercial</div>
+        </div>
+        <button class="btn-add" onclick="navTo('analyze')">+ NOVA ANÁLISE</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Análises Realizadas</div><div class="stat-val blue" id="statTotal">0</div><div class="stat-delta">↑ Total</div></div>
+        <div class="stat-card"><div class="stat-label">Análises Restantes</div><div class="stat-val orange" id="statRemaining">10</div><div class="stat-delta">Do seu plano</div></div>
+        <div class="stat-card"><div class="stat-label">Scripts Gerados</div><div class="stat-val green" id="statScripts">0</div><div class="stat-delta">Prontos para usar</div></div>
+        <div class="stat-card"><div class="stat-label">Notas Salvas</div><div class="stat-val gold" id="statNotes">0</div><div class="stat-delta">No bloco de notas</div></div>
+      </div>
+      <div class="analysis-card">
+        <div class="card-title"><div class="dot"></div> Últimas Análises</div>
+        <div id="dashHistory"><p style="color:var(--text3);font-size:13px;">Nenhuma análise ainda. Clique em <strong style="color:var(--accent)">Nova Análise</strong> para começar.</p></div>
+      </div>
+    </div>
+
+    <!-- ANÁLISE -->
+    <div class="page" id="page-analyze">
+      <div class="page-header">
+        <div><div class="page-title">Nova <span>Análise</span></div><div class="page-sub">Envie a conversa para análise inteligente</div></div>
+      </div>
+      <div class="limit-warning" id="limitWarn">⚠️ Você atingiu o limite de análises. Contate o administrador para ampliar.</div>
+      <div class="analysis-card">
+        <div class="card-title"><div class="dot"></div> Tipo de Entrada</div>
+        <div class="input-types">
+          <div class="type-btn active" id="btn-text" onclick="setType('text')"><span class="icon">💬</span>Conversa</div>
+          <div class="type-btn" id="btn-desc" onclick="setType('desc')"><span class="icon">📝</span>Descrição</div>
+          <div class="type-btn" id="btn-audio" onclick="setType('audio')"><span class="icon">🎙️</span>Áudio</div>
+          <div class="type-btn" id="btn-hypo" onclick="setType('hypo')"><span class="icon">💡</span>Hipotético</div>
+          <div class="type-btn" id="btn-img" onclick="setType('img')"><span class="icon">📸</span>Print</div>
+        </div>
+        <div id="inputText"><div class="form-group"><label>Cole o texto da conversa</label><textarea id="convText" placeholder="Ex:&#10;Cliente: Quanto custa o lash?&#10;Atendente: R$150&#10;Cliente: Tá caro, obrigada..."></textarea></div></div>
+        <div id="inputDesc" style="display:none"><div class="form-group"><label>Descreva a situação da cliente</label><textarea id="convDesc" placeholder="Ex: A cliente perguntou o preço direto, a atendente passou sem fazer perguntas..."></textarea></div></div>
+        <div id="inputAudio" style="display:none"><div class="form-group"><label>Transcrição do áudio</label><textarea id="convAudio" placeholder="Cole aqui a transcrição do áudio da conversa..."></textarea></div></div>
+        <div id="inputHypo" style="display:none"><div class="form-group"><label>Cenário hipotético</label><textarea id="convHypo" placeholder="Ex: Como atender uma cliente que pergunta sobre extensão de cílios pelo Instagram?"></textarea></div></div>
+
+        <div id="inputImg" style="display:none">
+          <div class="form-group">
+            <label>Print da Conversa</label>
+            <div class="img-upload-zone" id="imgDropZone" onclick="document.getElementById('convImgFile').click()" ondragover="handleDragOver(event)" ondrop="handleDrop(event)">
+              <span class="img-upload-icon">📸</span>
+              <span class="img-upload-label">Clique ou arraste o print aqui</span>
+              <span class="img-upload-sub">JPG, PNG, WEBP — máx. 4MB</span>
+              <div class="img-preview-wrap" id="imgPreviewWrap" style="display:none">
+                <img id="imgPreview" class="img-preview" src="" alt="preview">
+                <button class="img-remove-btn" onclick="removeImg(event)">×</button>
+              </div>
+            </div>
+            <input type="file" id="convImgFile" accept="image/*" style="display:none" onchange="handleImgSelect(event)">
+            <p class="img-note">A IA lerá a imagem e analisará a conversa automaticamente</p>
+          </div>
+          <div class="form-group">
+            <label>Contexto adicional <span style="color:var(--text3);font-size:10px">(opcional)</span></label>
+            <textarea id="convImgContext" placeholder="Ex: Atendente nova, cliente perguntou sobre preço de extensão..." style="min-height:60px"></textarea>
+          </div>
+        </div>
+        <button class="btn-primary" style="max-width:260px" onclick="runAnalysis()">⚡ ANALISAR AGORA</button>
+        <div class="loading" id="loadingBox"><div class="spinner"></div> Analisando com IA...</div>
+        <div class="result-box" id="resultBox">
+          <div class="result-section"><h3>🔎 Erros Identificados</h3><div class="res-content" id="resErrors"></div></div>
+          <div class="result-section"><h3>🔄 Como Contornar</h3><div class="res-content" id="resReverse"></div></div>
+          <div class="result-section">
+            <h3>🚀 Script de Atendimento Ideal</h3>
+            <div class="res-content" id="resScript"></div>
+            <button class="btn-add" style="margin-top:16px;font-size:11px" onclick="saveResultToNotes()">📓 SALVAR NO BLOCO DE NOTAS</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTÓRICO -->
+    <div class="page" id="page-history">
+      <div class="page-header"><div><div class="page-title"><span>Histórico</span> de Análises</div><div class="page-sub">Todas as análises realizadas</div></div></div>
+      <div class="analysis-card">
+        <div class="card-title"><div class="dot"></div> Registros</div>
+        <div id="historyList"><p style="color:var(--text3);font-size:13px;">Nenhuma análise no histórico.</p></div>
+      </div>
+    </div>
+
+    <!-- BLOCO DE NOTAS -->
+    <div class="page" id="page-notes">
+      <div class="page-header">
+        <div><div class="page-title">Bloco de <span>Notas</span></div><div class="page-sub">Salve as melhores respostas para reusar a qualquer momento</div></div>
+        <button class="btn-add" onclick="openNoteModal()">+ NOVA NOTA</button>
+      </div>
+      <div class="analysis-card">
+        <div class="card-title"><div class="dot"></div> Suas Notas</div>
+        <div class="notes-toolbar">
+          <button class="filter-btn active" id="filter-all" onclick="filterNotes('',this)">Todas</button>
+          <button class="filter-btn" id="filter-script" onclick="filterNotes('script',this)">Scripts</button>
+          <button class="filter-btn" id="filter-objecao" onclick="filterNotes('objecao',this)">Objeções</button>
+          <button class="filter-btn" id="filter-venda" onclick="filterNotes('venda',this)">Vendas</button>
+          <button class="filter-btn" id="filter-geral" onclick="filterNotes('geral',this)">Geral</button>
+        </div>
+        <div id="notesList"></div>
+      </div>
+    </div>
+
+    <!-- PERFIL -->
+    <div class="page" id="page-profile">
+      <div class="page-header"><div><div class="page-title">Meu <span>Perfil</span></div><div class="page-sub">Personalize sua conta e altere suas credenciais</div></div></div>
+      <div class="analysis-card" style="max-width:520px">
+        <div class="card-title"><div class="dot"></div> Foto e Nome</div>
+        <div class="profile-photo-row">
+          <div class="profile-avatar-big" id="profileAvatarBig" onclick="document.getElementById('avatarInput').click()">
+            <span id="profileAvatarLetter">?</span>
+            <div class="avatar-overlay">📷</div>
+          </div>
+          <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="handleAvatarUpload(event)">
+          <div class="profile-info-preview">
+            <h3 id="profilePreviewName">—</h3>
+            <p id="profilePreviewNiche">—</p>
+            <p style="font-size:11px;color:var(--text3);margin-top:8px;">Clique na foto para alterar a imagem</p>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Nome de Exibição</label>
+          <input type="text" id="profileDisplayInput" placeholder="Como quer ser chamado(a)" />
+        </div>
+        <div class="form-group">
+          <label>Nicho</label>
+          <input type="text" id="profileNicheDisplay" disabled />
+        </div>
+        <div class="section-divider">
+          <div class="section-label">🔒 ALTERAR CREDENCIAIS DE ACESSO</div>
+        </div>
+        <div class="form-group">
+          <label>Login / E-mail</label>
+          <input type="text" id="profileLoginInput" placeholder="Seu login de acesso" />
+        </div>
+        <div class="form-group">
+          <label>Senha Atual <span style="color:var(--text3);font-size:10px">(obrigatório para salvar)</span></label>
+          <input type="password" id="profileOldPass" placeholder="Confirme com sua senha atual" />
+        </div>
+        <div class="form-group">
+          <label>Nova Senha <span style="color:var(--text3);font-size:10px">(deixe vazio para não alterar)</span></label>
+          <input type="password" id="profileNewPass" placeholder="Nova senha" />
+        </div>
+        <div class="form-group">
+          <label>Confirmar Nova Senha</label>
+          <input type="password" id="profileConfPass" placeholder="Repita a nova senha" />
+        </div>
+        <div id="profileMsg" style="display:none" class="info-msg"></div>
+        <button class="btn-primary" style="max-width:220px" onclick="saveProfile()">💾 SALVAR ALTERAÇÕES</button>
+      </div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="page" id="page-admin">
+      <div class="page-header">
+        <div><div class="page-title">Gerenciar <span>Usuários</span></div><div class="page-sub">Controle de acessos, slots e limites de uso</div></div>
+        <button class="btn-add" onclick="openAddUser()">+ NOVO USUÁRIO</button>
+      </div>
+      <div class="analysis-card" style="margin-bottom:16px">
+        <div class="card-title"><div class="dot"></div> Slots de Usuários</div>
+        <div class="slots-config">
+          <label>Máximo de clientes na plataforma:</label>
+          <input type="number" class="slots-input" id="globalSlots" min="1" value="10" />
+          <button class="btn-save" onclick="saveGlobalSlots()">SALVAR</button>
+          <span id="slotsUsedInfo" style="font-size:12px;color:var(--text3)"></span>
+        </div>
+      </div>
+      <div class="analysis-card">
+        <div class="card-title"><div class="dot"></div> Usuários Cadastrados</div>
+        <table class="user-table">
+          <thead><tr><th>Usuário</th><th>Nome</th><th>Nicho</th><th>Limite</th><th>Uso</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody id="userTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- BOTTOM NAV (mobile) -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-items">
+      <button class="bnav-item active" id="bnav-dashboard" onclick="navTo('dashboard',null,this)"><span class="bni">📊</span>Dashboard</button>
+      <button class="bnav-item" id="bnav-analyze" onclick="navTo('analyze',null,this)"><span class="bni">🔍</span>Análise</button>
+      <button class="bnav-item" id="bnav-history" onclick="navTo('history',null,this)"><span class="bni">📋</span>Histórico</button>
+      <button class="bnav-item" id="bnav-notes" onclick="navTo('notes',null,this)"><span class="bni">📓</span>Notas</button>
+      <button class="bnav-item" id="bnav-profile" onclick="navTo('profile',null,this)"><span class="bni">👤</span>Perfil</button>
+    </div>
+  </nav>
+</div>
+
+<!-- MODAL NOVO USUÁRIO -->
+<div class="modal-overlay" id="addUserModal">
+  <div class="modal">
+    <h2>⚡ NOVO USUÁRIO</h2>
+    <div class="form-group"><label>Login / E-mail *</label><input type="text" id="newUserName" placeholder="login@email.com" /></div>
+    <div class="form-group"><label>Senha *</label><input type="password" id="newUserPass" placeholder="Senha de acesso" /></div>
+    <div class="form-group"><label>Nome de Exibição</label><input type="text" id="newUserDisplayName" placeholder="Nome do cliente" /></div>
+    <div class="form-group">
+      <label>Nicho do Cliente *</label>
+      <select id="newUserNiche">
+        <option value="">Selecione o nicho...</option>
+        <option>Estética & Beleza</option><option>Lash Designer</option><option>Barbearia</option>
+        <option>Clínica de Estética</option><option>Personal Trainer</option><option>Nutrição</option>
+        <option>Advocacia</option><option>Imobiliária</option><option>E-commerce</option>
+        <option>Consultoria</option><option>Odontologia</option><option>Moda & Vestuário</option>
+        <option>Academia & Fitness</option><option>Outros</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Limite de Análises</label>
+      <select id="newUserLimit">
+        <option value="10">10 análises</option><option value="30">30 análises</option>
+        <option value="50">50 análises</option><option value="100">100 análises</option>
+        <option value="999">Ilimitado</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('addUserModal')">Cancelar</button>
+      <button class="btn-save" onclick="saveNewUser()">CRIAR USUÁRIO</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR USUÁRIO -->
+<div class="modal-overlay" id="editUserModal">
+  <div class="modal">
+    <h2>✏️ EDITAR USUÁRIO</h2>
+    <input type="hidden" id="editUserId" />
+    <div class="form-group"><label>Login / E-mail</label><input type="text" id="editUserName" /></div>
+    <div class="form-group"><label>Nova Senha <span style="color:var(--text3);font-size:10px">(vazio = não altera)</span></label><input type="password" id="editUserPass" placeholder="Nova senha" /></div>
+    <div class="form-group"><label>Nome de Exibição</label><input type="text" id="editUserDisplayName" /></div>
+    <div class="form-group">
+      <label>Nicho</label>
+      <select id="editUserNiche">
+        <option>Estética & Beleza</option><option>Lash Designer</option><option>Barbearia</option>
+        <option>Clínica de Estética</option><option>Personal Trainer</option><option>Nutrição</option>
+        <option>Advocacia</option><option>Imobiliária</option><option>E-commerce</option>
+        <option>Consultoria</option><option>Odontologia</option><option>Moda & Vestuário</option>
+        <option>Academia & Fitness</option><option>Outros</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Limite de Análises</label>
+      <select id="editUserLimit">
+        <option value="10">10 análises</option><option value="30">30 análises</option>
+        <option value="50">50 análises</option><option value="100">100 análises</option>
+        <option value="999">Ilimitado</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('editUserModal')">Cancelar</button>
+      <button class="btn-save" onclick="saveEditUser()">SALVAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NOTA -->
+<div class="modal-overlay" id="noteModal">
+  <div class="modal">
+    <h2 id="noteModalTitle">📓 NOVA NOTA</h2>
+    <input type="hidden" id="noteEditId" />
+    <div class="form-group"><label>Título</label><input type="text" id="noteTitle" placeholder="Ex: Resposta para objeção de preço" /></div>
+    <div class="form-group">
+      <label>Categoria</label>
+      <select id="noteTag">
+        <option value="script">Script</option>
+        <option value="objecao">Objeção</option>
+        <option value="venda">Venda</option>
+        <option value="geral">Geral</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Conteúdo</label><textarea id="noteContent" style="min-height:140px" placeholder="Cole ou escreva a resposta que funcionou..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('noteModal')">Cancelar</button>
+      <button class="btn-save" onclick="saveNote()">SALVAR NOTA</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================
+// STATE
+// =====================
+let currentUser = null;
+let inputType = 'text';
+let noteFilter = '';
+
+// =====================
+// DEFAULT DATA
+// =====================
+const DEFAULT_USERS = [
+  {id:1, name:'admin', pass:'admin123', displayName:'Administrador', niche:'Administrador', limit:999, used:0, isAdmin:true, active:true, avatar:'', globalSlots:10},
+  {id:2, name:'demo@lash.com', pass:'1234', displayName:'Demo Lash', niche:'Lash Designer', limit:10, used:0, isAdmin:false, active:true, avatar:''}
+];
+
+// =====================
+// STORAGE HELPERS
+// =====================
+function getUsers(){
+  try{const s=localStorage.getItem('mdv_users');return s?JSON.parse(s):DEFAULT_USERS;}
+  catch(e){return DEFAULT_USERS;}
+}
+function saveUsers(u){localStorage.setItem('mdv_users',JSON.stringify(u));}
+function getHistory(){
+  try{const s=localStorage.getItem('mdv_hist_'+currentUser.id);return s?JSON.parse(s):[];}
+  catch(e){return [];}
+}
+function saveHistory(h){localStorage.setItem('mdv_hist_'+currentUser.id,JSON.stringify(h));}
+function getNotes(){
+  try{const s=localStorage.getItem('mdv_notes_'+currentUser.id);return s?JSON.parse(s):[];}
+  catch(e){return [];}
+}
+function saveNotes(n){localStorage.setItem('mdv_notes_'+currentUser.id,JSON.stringify(n));}
+function getGlobalSlots(){
+  const users=getUsers();
+  const adm=users.find(u=>u.isAdmin);
+  return adm&&adm.globalSlots?adm.globalSlots:10;
+}
+function setGlobalSlots(n){
+  const users=getUsers();
+  const idx=users.findIndex(u=>u.isAdmin);
+  if(idx!==-1){users[idx].globalSlots=n;saveUsers(users);}
+}
+
+// =====================
+// LOGIN / LOGOUT
+// =====================
+function doLogin(){
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value.trim();
+  const users=getUsers();
+  const found=users.find(x=>x.name===u&&x.pass===p&&x.active);
+  if(!found){document.getElementById('loginError').style.display='block';return;}
+  currentUser={...found};
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='block';
+  initApp();
+}
+function doLogout(){
+  currentUser=null;
+  ['loginUser','loginPass'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('loginError').style.display='none';
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  // reset nav
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('nav-dashboard').classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-dashboard').classList.add('active');
+}
+
+// =====================
+// INIT
+// =====================
+function initApp(){
+  // refresh from storage
+  const users=getUsers();
+  const fresh=users.find(u=>u.id===currentUser.id);
+  if(fresh)currentUser={...fresh};
+
+  const used=currentUser.used||0;
+  const limit=currentUser.limit;
+
+  // sidebar
+  document.getElementById('sideUser').textContent=currentUser.displayName||currentUser.name;
+  document.getElementById('sideNiche').textContent='Nicho: '+currentUser.niche;
+  document.getElementById('usageCount').textContent=used+'/'+(limit===999?'∞':limit);
+  document.getElementById('usageFill').style.width=(limit===999?0:Math.min(100,(used/limit)*100))+'%';
+  renderSideAvatar();
+
+  // admin nav
+  document.getElementById('adminNav').style.display=currentUser.isAdmin?'flex':'none';
+
+  // profile fields
+  document.getElementById('profileDisplayInput').value=currentUser.displayName||currentUser.name;
+  document.getElementById('profileLoginInput').value=currentUser.name;
+  document.getElementById('profileNicheDisplay').value=currentUser.niche;
+  document.getElementById('profilePreviewName').textContent=currentUser.displayName||currentUser.name;
+  document.getElementById('profilePreviewNiche').textContent=currentUser.niche;
+  renderProfileAvatar();
+
+  // dashboard stats
+  const hist=getHistory();
+  const notes=getNotes();
+  document.getElementById('statTotal').textContent=used;
+  document.getElementById('statRemaining').textContent=limit===999?'∞':Math.max(0,limit-used);
+  document.getElementById('statScripts').textContent=hist.length;
+  document.getElementById('statNotes').textContent=notes.length;
+  document.getElementById('dashNiche').innerHTML=currentUser.niche?`<span class="niche-tag">${currentUser.niche}</span>`:'';
+
+  renderDashHistory(hist);
+  renderHistory(hist);
+  renderNotes();
+  if(currentUser.isAdmin){renderAdminTable();}
+}
+
+// =====================
+// AVATAR HELPERS
+// =====================
+function getInitial(){return(currentUser.displayName||currentUser.name||'?').charAt(0).toUpperCase();}
+
+function renderSideAvatar(){
+  const el=document.getElementById('sideAvatar');
+  const mob=document.getElementById('mobAvatar');
+  if(currentUser.avatar){
+    el.innerHTML=`<img src="${currentUser.avatar}" alt="">`;
+    if(mob)mob.innerHTML=`<img src="${currentUser.avatar}" alt="">`;
+  } else {
+    const init=getInitial();
+    el.innerHTML=init;
+    if(mob)mob.innerHTML=init;
+  }
+}
+function renderProfileAvatar(){
+  const el=document.getElementById('profileAvatarBig');
+  const letterEl=document.getElementById('profileAvatarLetter');
+  const existingImg=el.querySelector('img');
+  if(existingImg)existingImg.remove();
+  if(currentUser.avatar){
+    letterEl.style.display='none';
+    const img=document.createElement('img');
+    img.src=currentUser.avatar;
+    el.insertBefore(img,el.querySelector('.avatar-overlay'));
+  } else {
+    letterEl.style.display='';
+    letterEl.textContent=getInitial();
+  }
+}
+
+function handleAvatarUpload(e){
+  const file=e.target.files[0];
+  if(!file)return;
+  if(file.size>2*1024*1024){alert('Imagem muito grande. Use uma menor que 2MB.');return;}
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const data=ev.target.result;
+    currentUser.avatar=data;
+    const users=getUsers();
+    const idx=users.findIndex(u=>u.id===currentUser.id);
+    if(idx!==-1){users[idx].avatar=data;saveUsers(users);}
+    renderSideAvatar();
+    renderProfileAvatar();
+  };
+  reader.readAsDataURL(file);
+}
+
+// =====================
+// NAVIGATION
+// =====================
+function navTo(id, el, bnavEl){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(n=>n.classList.remove('active'));
+  const page=document.getElementById('page-'+id);
+  if(page)page.classList.add('active');
+  const navEl=el||document.getElementById('nav-'+id);
+  if(navEl)navEl.classList.add('active');
+  const bn=bnavEl||document.getElementById('bnav-'+id);
+  if(bn)bn.classList.add('active');
+  closeSidebar();
+
+  if(id==='analyze')checkLimit();
+  if(id==='notes')renderNotes();
+  if(id==='admin'&&currentUser.isAdmin){
+    renderAdminTable();
+    document.getElementById('globalSlots').value=getGlobalSlots();
+    updateSlotsInfo();
+  }
+}
+
+function updateSlotsInfo(){
+  const users=getUsers();
+  const nonAdmin=users.filter(u=>!u.isAdmin).length;
+  const slots=getGlobalSlots();
+  document.getElementById('slotsUsedInfo').textContent=nonAdmin+' de '+slots+' slots usados';
+}
+
+function checkLimit(){
+  const over=currentUser.limit!==999&&currentUser.used>=currentUser.limit;
+  document.getElementById('limitWarn').classList.toggle('show',over);
+}
+
+// =====================
+// INPUT TYPE
+// =====================
+function setType(t){
+  inputType=t;
+  ['text','desc','audio','hypo','img'].forEach(x=>{
+    const cap=x.charAt(0).toUpperCase()+x.slice(1);
+    const el=document.getElementById('input'+cap);
+    if(el)el.style.display=x===t?'block':'none';
+    const btn=document.getElementById('btn-'+x);
+    if(btn)btn.classList.toggle('active',x===t);
+  });
+}
+
+// =====================
+// ANALYSIS
+// =====================
+async function runAnalysis(){
+  if(currentUser.limit!==999&&currentUser.used>=currentUser.limit){checkLimit();return;}
+
+  // gather content based on type
+  const map={text:'convText',desc:'convDesc',audio:'convAudio',hypo:'convHypo'};
+  let content='';
+  let imgBase64='';
+  let imgMime='image/jpeg';
+
+  if(inputType==='img'){
+    const file=document.getElementById('convImgFile').files[0];
+    if(!file){alert('Por favor, selecione uma imagem (print da conversa).');return;}
+    imgBase64=await fileToBase64(file);
+    imgMime=file.type||'image/jpeg';
+    content=document.getElementById('convImgContext').value.trim();
+  } else {
+    content=document.getElementById(map[inputType]).value.trim();
+    if(!content){alert('Por favor, preencha o campo antes de analisar.');return;}
+  }
+
+  document.getElementById('loadingBox').classList.add('show');
+  document.getElementById('resultBox').classList.remove('show');
+
+  const niche=currentUser.niche;
+  const typeLabel={text:'conversa de texto',desc:'descrição de situação',audio:'transcrição de áudio',hypo:'cenário hipotético',img:'print de conversa (imagem)'}[inputType];
+
+  const sys=`Você é o Mestre das Vendas, especialista em atendimento e vendas no nicho de ${niche||'serviços'}.
+
+Analise a situação enviada e retorne EXATAMENTE neste formato (sem texto fora dele):
+
+ERROS:
+[Liste cada erro identificado: falta de apresentação, preço passado cedo demais, falta de perguntas de levantamento, pouca valorização do serviço, erro na negociação ou fechamento. Seja específico e didático.]
+
+CONTORNO:
+[Mostre como quebrar a objeção linha por linha. Como retomar o controle da conversa. Como conduzir a cliente ao agendamento — não apenas dar informação.]
+
+SCRIPT:
+[Script completo de atendimento do zero com os 5 passos:
+PASSO 1 – APRESENTAÇÃO: se apresentar pelo nome, chamar a cliente pelo nome, comunicação profissional
+PASSO 2 – LEVANTAMENTO: 2 a 3 perguntas inteligentes baseadas no que a cliente perguntou, nunca dar preço direto
+PASSO 3 – VALORIZAÇÃO: explicar técnica, benefícios, diferenciais, mencionar fotos/vídeos/provas sociais
+PASSO 4 – PREÇO: apresentar valor base + informar que pode variar após avaliação presencial
+PASSO 5 – FECHAMENTO: quebrar objeção e focar em marcar o agendamento]
+
+Responda em português, de forma prática e direta.`;
+
+  try{
+    let messages;
+    if(inputType==='img'){
+      const userContent=[
+        {type:"image",source:{type:"base64",media_type:imgMime,data:imgBase64}},
+        {type:"text",text:`Analise este print de conversa do nicho de ${niche}. Leia toda a conversa na imagem e aplique a análise completa.${content?' Contexto adicional: '+content:''}`}
+      ];
+      messages=[{role:"user",content:userContent}];
+    } else {
+      messages=[{role:"user",content:`Analise esta ${typeLabel} do nicho de ${niche}:\n\n${content}`}];
+    }
+
+    const resp=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:sys,messages})
+    });
+    const data=await resp.json();
+    const text=data.content?.[0]?.text||'Não foi possível gerar análise.';
+
+    const errM=text.match(/ERROS:([\s\S]*?)(?:CONTORNO:|$)/i);
+    const conM=text.match(/CONTORNO:([\s\S]*?)(?:SCRIPT:|$)/i);
+    const scrM=text.match(/SCRIPT:([\s\S]*?)$/i);
+
+    document.getElementById('resErrors').textContent=(errM?errM[1].trim():text);
+    document.getElementById('resReverse').textContent=(conM?conM[1].trim():'—');
+    document.getElementById('resScript').textContent=(scrM?scrM[1].trim():'—');
+    document.getElementById('loadingBox').classList.remove('show');
+    document.getElementById('resultBox').classList.add('show');
+
+    // update usage
+    currentUser.used=(currentUser.used||0)+1;
+    const users=getUsers();
+    const idx=users.findIndex(u=>u.id===currentUser.id);
+    if(idx!==-1){users[idx].used=currentUser.used;saveUsers(users);}
+
+    // save history (use first 70 chars of content or a label for image)
+    const hist=getHistory();
+    const preview=inputType==='img'?'📸 Print de conversa'+(content?' — '+content.slice(0,40):''):content.slice(0,70)+'…';
+    hist.unshift({id:Date.now(),type:inputType,preview,result:text,date:new Date().toLocaleString('pt-BR')});
+    saveHistory(hist);
+
+    // refresh UI
+    const lim=currentUser.limit;
+    document.getElementById('usageCount').textContent=currentUser.used+'/'+(lim===999?'∞':lim);
+    document.getElementById('usageFill').style.width=(lim===999?0:Math.min(100,(currentUser.used/lim)*100))+'%';
+    document.getElementById('statTotal').textContent=currentUser.used;
+    document.getElementById('statRemaining').textContent=lim===999?'∞':Math.max(0,lim-currentUser.used);
+    document.getElementById('statScripts').textContent=hist.length;
+    renderDashHistory(hist);
+    renderHistory(hist);
+
+  }catch(e){
+    document.getElementById('loadingBox').classList.remove('show');
+    document.getElementById('resErrors').textContent='Erro ao conectar com a IA. Verifique sua conexão e tente novamente.';
+    document.getElementById('resReverse').textContent='';
+    document.getElementById('resScript').textContent='';
+    document.getElementById('resultBox').classList.add('show');
+  }
+}
+
+// =====================
+// IMAGE HELPERS
+// =====================
+function fileToBase64(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=e=>res(e.target.result.split(',')[1]);
+    r.onerror=rej;
+    r.readAsDataURL(file);
+  });
+}
+function handleImgSelect(e){
+  const file=e.target.files[0];
+  if(file)previewImg(file);
+}
+function handleDragOver(e){e.preventDefault();document.getElementById('imgDropZone').style.borderColor='var(--accent)';}
+function handleDrop(e){
+  e.preventDefault();
+  const file=e.dataTransfer.files[0];
+  if(file&&file.type.startsWith('image/'))previewImg(file);
+}
+function previewImg(file){
+  if(file.size>4*1024*1024){alert('Imagem muito grande. Use uma menor que 4MB.');return;}
+  const url=URL.createObjectURL(file);
+  document.getElementById('imgPreview').src=url;
+  document.getElementById('imgPreviewWrap').style.display='block';
+  document.getElementById('imgDropZone').classList.add('has-img');
+  // sync file to input
+  const dt=new DataTransfer();
+  dt.items.add(file);
+  document.getElementById('convImgFile').files=dt.files;
+}
+function removeImg(e){
+  e.stopPropagation();
+  document.getElementById('imgPreview').src='';
+  document.getElementById('imgPreviewWrap').style.display='none';
+  document.getElementById('convImgFile').value='';
+  document.getElementById('imgDropZone').classList.remove('has-img');
+}
+
+// =====================
+// MOBILE SIDEBAR
+// =====================
+function toggleSidebar(){
+  const s=document.querySelector('.sidebar');
+  const o=document.getElementById('sideOverlay');
+  s.classList.toggle('open');
+  o.classList.toggle('show');
+}
+function closeSidebar(){
+  document.querySelector('.sidebar').classList.remove('open');
+  document.getElementById('sideOverlay').classList.remove('show');
+}
+
+// =====================
+// HISTORY RENDER
+// =====================
+const ICONS={text:'💬',desc:'📝',audio:'🎙️',hypo:'💡',img:'📸'};
+const LABELS={text:'Conversa',desc:'Descrição',audio:'Áudio',hypo:'Hipotético',img:'Print'};
+
+function renderDashHistory(hist){
+  const el=document.getElementById('dashHistory');
+  if(!hist.length){el.innerHTML='<p style="color:var(--text3);font-size:13px;">Nenhuma análise ainda.</p>';return;}
+  el.innerHTML=hist.slice(0,5).map(h=>`
+    <div class="history-item">
+      <span class="history-icon">${ICONS[h.type]||'💬'}</span>
+      <div class="history-info"><div class="history-title">${h.preview}</div><div class="history-time">${h.date}</div></div>
+      <span class="history-badge">ANALISADO</span>
+    </div>`).join('');
+}
+function renderHistory(hist){
+  const el=document.getElementById('historyList');
+  if(!hist.length){el.innerHTML='<p style="color:var(--text3);font-size:13px;">Nenhuma análise no histórico.</p>';return;}
+  el.innerHTML=hist.map(h=>`
+    <div class="history-item" onclick="loadHistoryItem(${h.id})">
+      <span class="history-icon">${ICONS[h.type]||'💬'}</span>
+      <div class="history-info"><div class="history-title">${h.preview}</div><div class="history-time">${h.date} · ${LABELS[h.type]||''}</div></div>
+      <span class="history-badge">VER</span>
+    </div>`).join('');
+}
+function loadHistoryItem(id){
+  const item=getHistory().find(h=>h.id===id);
+  if(!item)return;
+  navTo('analyze');
+  const t=item.result;
+  const errM=t.match(/ERROS:([\s\S]*?)(?:CONTORNO:|$)/i);
+  const conM=t.match(/CONTORNO:([\s\S]*?)(?:SCRIPT:|$)/i);
+  const scrM=t.match(/SCRIPT:([\s\S]*?)$/i);
+  document.getElementById('resErrors').textContent=errM?errM[1].trim():t;
+  document.getElementById('resReverse').textContent=conM?conM[1].trim():'—';
+  document.getElementById('resScript').textContent=scrM?scrM[1].trim():'—';
+  document.getElementById('resultBox').classList.add('show');
+}
+
+// =====================
+// NOTES
+// =====================
+const TAG_LABELS={script:'Script',objecao:'Objeção',venda:'Venda',geral:'Geral'};
+const TAG_CLASSES={script:'tag-script',objecao:'tag-objecao',venda:'tag-venda',geral:'tag-geral'};
+
+function renderNotes(){
+  const all=getNotes();
+  const list=noteFilter?all.filter(n=>n.tag===noteFilter):all;
+  const el=document.getElementById('notesList');
+  document.getElementById('statNotes').textContent=all.length;
+  if(!list.length){
+    el.innerHTML=`<div class="note-empty"><span class="big-icon">📓</span>${all.length?'Nenhuma nota nessa categoria.':'Nenhuma nota ainda. Salve as melhores respostas aqui!'}</div>`;
+    return;
+  }
+  el.innerHTML=list.map(n=>`
+    <div class="note-card">
+      <div class="note-card-header">
+        <div class="note-card-title">${escHtml(n.title)}</div>
+        <span class="note-card-date">${n.date}</span>
+      </div>
+      <div class="note-card-body">${escHtml(n.content)}</div>
+      <div class="note-card-footer">
+        <span class="note-tag ${TAG_CLASSES[n.tag]||'tag-geral'}">${TAG_LABELS[n.tag]||'Geral'}</span>
+        <div class="note-actions">
+          <button class="btn-sm btn-edit" onclick="editNote(${n.id})">✏️ Editar</button>
+          <button class="btn-sm btn-del" onclick="deleteNote(${n.id})">🗑️</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function escHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function filterNotes(tag, btn){
+  noteFilter=tag;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  renderNotes();
+}
+
+function openNoteModal(prefill){
+  document.getElementById('noteModalTitle').textContent='📓 NOVA NOTA';
+  document.getElementById('noteEditId').value='';
+  document.getElementById('noteTitle').value=prefill&&prefill.title?prefill.title:'';
+  document.getElementById('noteContent').value=prefill&&prefill.content?prefill.content:'';
+  document.getElementById('noteTag').value=prefill&&prefill.tag?prefill.tag:'script';
+  document.getElementById('noteModal').classList.add('show');
+}
+function editNote(id){
+  const n=getNotes().find(x=>x.id===id);
+  if(!n)return;
+  document.getElementById('noteModalTitle').textContent='✏️ EDITAR NOTA';
+  document.getElementById('noteEditId').value=id;
+  document.getElementById('noteTitle').value=n.title;
+  document.getElementById('noteContent').value=n.content;
+  document.getElementById('noteTag').value=n.tag;
+  document.getElementById('noteModal').classList.add('show');
+}
+function saveNote(){
+  const title=document.getElementById('noteTitle').value.trim();
+  const content=document.getElementById('noteContent').value.trim();
+  const tag=document.getElementById('noteTag').value;
+  const editId=document.getElementById('noteEditId').value;
+  if(!title||!content){alert('Preencha título e conteúdo.');return;}
+  const notes=getNotes();
+  if(editId){
+    const idx=notes.findIndex(n=>n.id===parseInt(editId));
+    if(idx!==-1){notes[idx].title=title;notes[idx].content=content;notes[idx].tag=tag;}
+  }else{
+    notes.unshift({id:Date.now(),title,content,tag,date:new Date().toLocaleString('pt-BR')});
+  }
+  saveNotes(notes);
+  closeModal('noteModal');
+  renderNotes();
+}
+function deleteNote(id){
+  if(!confirm('Remover esta nota?'))return;
+  saveNotes(getNotes().filter(n=>n.id!==id));
+  renderNotes();
+}
+function saveResultToNotes(){
+  const script=document.getElementById('resScript').textContent;
+  if(!script||script==='—'){alert('Não há script para salvar.');return;}
+  openNoteModal({title:'Script '+new Date().toLocaleDateString('pt-BR'),content:script,tag:'script'});
+}
+
+// =====================
+// PROFILE
+// =====================
+function saveProfile(){
+  const displayName=document.getElementById('profileDisplayInput').value.trim();
+  const newLogin=document.getElementById('profileLoginInput').value.trim();
+  const oldPass=document.getElementById('profileOldPass').value.trim();
+  const newPass=document.getElementById('profileNewPass').value.trim();
+  const confPass=document.getElementById('profileConfPass').value.trim();
+  const msgEl=document.getElementById('profileMsg');
+
+  function showMsg(txt,ok){
+    msgEl.textContent=txt;
+    msgEl.style.display='block';
+    msgEl.className='info-msg '+(ok?'info-ok':'info-err');
+  }
+
+  if(!newLogin)return showMsg('O campo de login não pode ficar vazio.',false);
+  if(!oldPass)return showMsg('Informe sua senha atual para confirmar as alterações.',false);
+  if(oldPass!==currentUser.pass)return showMsg('Senha atual incorreta.',false);
+  if(newPass&&newPass!==confPass)return showMsg('A nova senha e a confirmação não coincidem.',false);
+
+  const users=getUsers();
+  if(newLogin!==currentUser.name&&users.find(u=>u.name===newLogin&&u.id!==currentUser.id)){
+    return showMsg('Este login já está em uso por outro usuário.',false);
+  }
+
+  const idx=users.findIndex(u=>u.id===currentUser.id);
+  users[idx].name=newLogin;
+  users[idx].displayName=displayName||newLogin;
+  if(newPass)users[idx].pass=newPass;
+  saveUsers(users);
+
+  currentUser.name=newLogin;
+  currentUser.displayName=displayName||newLogin;
+  if(newPass)currentUser.pass=newPass;
+
+  document.getElementById('sideUser').textContent=currentUser.displayName;
+  document.getElementById('profilePreviewName').textContent=currentUser.displayName;
+  document.getElementById('profileOldPass').value='';
+  document.getElementById('profileNewPass').value='';
+  document.getElementById('profileConfPass').value='';
+  renderSideAvatar();
+  renderProfileAvatar();
+  showMsg('✅ Perfil atualizado com sucesso!',true);
+}
+
+// =====================
+// ADMIN
+// =====================
+function saveGlobalSlots(){
+  const val=parseInt(document.getElementById('globalSlots').value);
+  if(isNaN(val)||val<1){alert('Informe um número válido (mínimo 1).');return;}
+  const users=getUsers();
+  const nonAdmin=users.filter(u=>!u.isAdmin).length;
+  if(val<nonAdmin){alert('Não é possível definir menos slots do que usuários já cadastrados ('+nonAdmin+').');return;}
+  setGlobalSlots(val);
+  updateSlotsInfo();
+}
+
+function renderAdminTable(){
+  const users=getUsers();
+  document.getElementById('globalSlots').value=getGlobalSlots();
+  updateSlotsInfo();
+  const tbody=document.getElementById('userTableBody');
+  tbody.innerHTML=users.map(u=>`
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="table-avatar">${u.avatar?`<img src="${u.avatar}" alt="">`:(u.displayName||u.name).charAt(0).toUpperCase()}</div>
+          <span>${u.name}</span>
+        </div>
+      </td>
+      <td>${u.displayName||'—'}</td>
+      <td><span class="niche-tag">${u.niche}</span></td>
+      <td><span class="limit-badge">${u.limit===999?'∞':u.limit}</span></td>
+      <td>${u.used||0}</td>
+      <td class="${u.active?'status-active':'status-inactive'}">${u.isAdmin?'<span style="color:var(--accent)">● Admin</span>':(u.active?'● Ativo':'○ Inativo')}</td>
+      <td>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${u.isAdmin
+            ? '<span style="color:var(--text3);font-size:11px;padding:4px 0">Protegido</span>'
+            : `<button class="btn-sm btn-edit" onclick="openEditUser(${u.id})">Editar</button>
+               <button class="btn-sm btn-edit" onclick="toggleUser(${u.id})">${u.active?'Desativar':'Ativar'}</button>
+               <button class="btn-sm btn-del" onclick="deleteUser(${u.id})">Remover</button>`
+          }
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function toggleUser(id){
+  const users=getUsers();
+  const u=users.find(x=>x.id===id);
+  if(!u||u.isAdmin){return;}
+  u.active=!u.active;
+  saveUsers(users);
+  renderAdminTable();
+}
+function deleteUser(id){
+  const users=getUsers();
+  const u=users.find(x=>x.id===id);
+  if(!u)return;
+  if(u.isAdmin){alert('O administrador não pode ser removido da plataforma.');return;}
+  if(!confirm('Remover o usuário "'+u.name+'"? Esta ação não pode ser desfeita.'))return;
+  saveUsers(users.filter(x=>x.id!==id));
+  renderAdminTable();
+}
+
+function openAddUser(){
+  const users=getUsers();
+  const nonAdmin=users.filter(u=>!u.isAdmin).length;
+  const slots=getGlobalSlots();
+  if(nonAdmin>=slots){
+    alert('Limite de '+slots+' slot(s) atingido.\nAumente os slots disponíveis para adicionar mais usuários.');
+    return;
+  }
+  ['newUserName','newUserPass','newUserDisplayName'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('newUserNiche').value='';
+  document.getElementById('newUserLimit').value='10';
+  document.getElementById('addUserModal').classList.add('show');
+}
+function saveNewUser(){
+  const name=document.getElementById('newUserName').value.trim();
+  const pass=document.getElementById('newUserPass').value.trim();
+  const displayName=document.getElementById('newUserDisplayName').value.trim();
+  const niche=document.getElementById('newUserNiche').value;
+  const limit=parseInt(document.getElementById('newUserLimit').value);
+  if(!name||!pass||!niche){alert('Preencha os campos obrigatórios (*).');return;}
+  const users=getUsers();
+  if(users.find(u=>u.name===name)){alert('Este login já está em uso.');return;}
+  const nonAdmin=users.filter(u=>!u.isAdmin).length;
+  if(nonAdmin>=getGlobalSlots()){alert('Slots esgotados.');return;}
+  users.push({id:Date.now(),name,pass,displayName:displayName||name,niche,limit,used:0,isAdmin:false,active:true,avatar:''});
+  saveUsers(users);
+  closeModal('addUserModal');
+  renderAdminTable();
+}
+
+function openEditUser(id){
+  const u=getUsers().find(x=>x.id===id);
+  if(!u||u.isAdmin)return;
+  document.getElementById('editUserId').value=id;
+  document.getElementById('editUserName').value=u.name;
+  document.getElementById('editUserPass').value='';
+  document.getElementById('editUserDisplayName').value=u.displayName||'';
+  document.getElementById('editUserNiche').value=u.niche;
+  document.getElementById('editUserLimit').value=String(u.limit===999?999:u.limit);
+  document.getElementById('editUserModal').classList.add('show');
+}
+function saveEditUser(){
+  const id=parseInt(document.getElementById('editUserId').value);
+  const name=document.getElementById('editUserName').value.trim();
+  const pass=document.getElementById('editUserPass').value.trim();
+  const displayName=document.getElementById('editUserDisplayName').value.trim();
+  const niche=document.getElementById('editUserNiche').value;
+  const limit=parseInt(document.getElementById('editUserLimit').value);
+  if(!name||!niche){alert('Preencha os campos obrigatórios.');return;}
+  const users=getUsers();
+  const existing=users.find(u=>u.name===name&&u.id!==id);
+  if(existing){alert('Login já em uso por outro usuário.');return;}
+  const idx=users.findIndex(u=>u.id===id);
+  if(idx===-1)return;
+  users[idx].name=name;
+  users[idx].displayName=displayName||name;
+  users[idx].niche=niche;
+  users[idx].limit=limit;
+  if(pass)users[idx].pass=pass;
+  saveUsers(users);
+  closeModal('editUserModal');
+  renderAdminTable();
+}
+
+// =====================
+// MODALS
+// =====================
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('show');});
+});
+</script>
+</body>
+</html>
